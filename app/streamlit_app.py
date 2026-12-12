@@ -173,11 +173,14 @@ def _langgraph_to_dot(compiled_graph, title: str) -> str:
             fill, label = "#dcfce7", f"{node_id}\\n(Google ADK via A2A)"
             lines.append(f'  "{node_id}" [label="{label}", fillcolor="{fill}"];')
         elif node_id == "hitl_review":
-            fill, label = "#fef3c7", f"{node_id}\\n(HITL interrupt_before)"
-            lines.append(f'  "{node_id}" [label="{label}", fillcolor="{fill}"];')
+            fill, label = "#fef3c7", f"{node_id}\\n(HITL Hook: interrupt_before)"
+            lines.append(f'  "{node_id}" [label="{label}", style="dashed,filled", fillcolor="{fill}"];')
+        elif node_id.endswith("_hook"):
+            fill, label = "#f1f5f9", f"{node_id}\\n(Deterministic Hook)"
+            lines.append(f'  "{node_id}" [label="{label}", style="dashed,filled", fillcolor="{fill}"];')
         else:
             fill = "#dbeafe"
-            lines.append(f'  "{node_id}" [label="{node_id}\\n(LangGraph)", fillcolor="{fill}"];')
+            lines.append(f'  "{node_id}" [label="{node_id}\\n(LangGraph Agent)", fillcolor="{fill}"];')
     for edge in drawable.edges:
         style = ' [style=dashed, label="conditional"]' if edge.conditional else ""
         lines.append(f'  "{edge.source}" -> "{edge.target}"{style};')
@@ -186,8 +189,8 @@ def _langgraph_to_dot(compiled_graph, title: str) -> str:
 
 
 with tab5:
-    st.subheader("Compiled LangGraph State Workflows")
-    st.caption("Blue = LangGraph Node | Green = Google ADK Agent (via A2A) | Amber = Human-in-the-Loop Interrupt")
+    st.subheader("Compiled LangGraph State Workflows (Agents + Hooks)")
+    st.caption("Blue = LangGraph Agent | Green = Google ADK Agent (via A2A) | Gray Dashed = Deterministic Hook | Amber = HITL Hook")
     col_a, col_b = st.columns(2)
 
     auditor_graph = build_auditor_graph(enable_hitl_interrupt=True)

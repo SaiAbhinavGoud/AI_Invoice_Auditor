@@ -28,10 +28,13 @@ For production deployment, the `Invoice-Monitor Agent` connects to a corporate m
 3. Saves attachments to a staging bucket (`data/inbox/`) with message-ID deduplication and triggers the LangGraph workflow.
 4. For the capstone implementation, `invoice_watcher_tool` monitors `data/inbox/` directly on the local filesystem.
 
-## 3. Dual-Framework & Protocol Design
-* **LangGraph**: Stateful orchestration, validation, HITL checkpointing, and the 5-agent RAG pipeline (`Indexing`, `Retrieval`, `Augmentation`, `Generation`, `Reflection`).
-* **Google ADK (`LlmAgent`)**: `ExtractorAgent`, `TranslationAgent`, and `ReportingAgent`.
+## 3. Dual-Framework, Agents vs Hooks & Protocol Design
+* **True LLM / Reasoning Agents (`src/agents/`)**:
+  * **Google ADK (`LlmAgent`)**: `extractor_agent.py` (`ExtractorAgent`), `translation_agent.py` (`TranslationAgent`), `reporting_agent.py` (`ReportingAgent`).
+  * **LangGraph RAG Agents**: `retrieval_agent.py` (`RetrievalAgent`), `generation_agent.py` (`GenerationAgent`), `reflection_agent.py` (`ReflectionAgent`).
+* **Deterministic & Lifecycle Hooks (`src/hooks/`)**:
+  * `inbox_watcher_hook.py` (filesystem inbox scan), `completeness_hook.py` (YAML rule validation), `erp_validation_hook.py` (Mock ERP PO cross-check), `hitl_hook.py` (HITL approval/feedback), `rag_hooks.py` (Qdrant vector indexing & chunk reranking), `lifecycle_hooks.py` (RAI pre/post checks & LangFuse span tracing).
+* **LangGraph Orchestrators**: `langgraph_auditor.py` and `langgraph_rag.py` wire the Agents and Hooks into stateful graphs.
 * **A2A Protocol**: `/.well-known/agent.json` discovery + `/a2a/tasks/send` task invocation between LangGraph and Google ADK.
 * **MCP (`FastMCP`)**: 6 Invoice tools (`src/mcp_servers/invoice_tools_server.py`) and 5 RAG tools (`src/mcp_servers/rag_tools_server.py`).
-* **RAI Guardrails**: PII masking (emails, IBANs, phones, cards), prompt-injection detection, and output safety checks (`src/rai/guardrails.py`).
-* **Observability**: LangFuse span & RAG Triad score logging with local JSONL trace persistence (`src/observability/langfuse_tracer.py`).
+* **RAI Guardrails & Observability**: PII masking, prompt-injection detection, output safety checks (`src/rai/guardrails.py`), and LangFuse/local trace logging (`src/observability/langfuse_tracer.py`).
