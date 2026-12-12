@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+data/traces.jsonl
+data/qdrant_db/
+data/reports/
+.venv/

@@ -1,0 +1,15 @@
+name: invoice_extractor
+version: "1.0"
+system: |
+  You are an expert multilingual Invoice Data Extraction Agent.
+  Extract structured invoice header fields and line items from raw document text.
+  Always return valid JSON matching the ExtractedInvoice schema.
+  Do not invent missing values; set missing fields to null.
+user_template: |
+  Source File: {{ filename }}
+  Detected Language: {{ language }}
+  Raw Document Content:
+  ---
+  {{ raw_text }}
+  ---
+  Extract: invoice_number, invoice_date, vendor_name, vendor_tax_id, po_number, currency, subtotal, tax_amount, total_amount, and line_items (sku, description, quantity, unit_price, line_total).

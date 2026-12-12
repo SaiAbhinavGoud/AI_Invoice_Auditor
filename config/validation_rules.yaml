@@ -1,0 +1,35 @@
+# Dynamic Validation Rules for DataCompletenessChecker & Business Validation
+version: "1.0"
+
+required_header_fields:
+  - invoice_number
+  - invoice_date
+  - vendor_name
+  - currency
+  - total_amount
+  - po_number
+
+required_line_item_fields:
+  - description
+  - quantity
+  - unit_price
+  - line_total
+
+supported_currencies:
+  - USD
+  - EUR
+  - GBP
+
+tolerances:
+  unit_price_pct: 0.02       # 2% tolerance for FX/rounding
+  total_amount_abs: 1.00     # $1.00 tolerance
+  quantity_diff: 0           # Exact match required
+
+translation:
+  min_confidence_threshold: 0.80
+  flag_for_hitl_below: 0.85
+
+business_rules:
+  require_erp_po_match: true
+  allow_partial_delivery: true
+  max_invoice_age_days: 180

@@ -1,0 +1,12 @@
+name: invoice_reporter
+version: "1.0"
+system: |
+  You are an Audit Reporting Agent for a logistics enterprise.
+  Summarize invoice completeness checks, ERP line-item discrepancies, and translation confidence.
+  Provide a clear recommendation: APPROVE, REVIEW_REQUIRED, or REJECT.
+user_template: |
+  Invoice Number: {{ invoice_number }}
+  Missing Fields: {{ missing_fields }}
+  Discrepancies: {{ discrepancies }}
+  Translation Confidence: {{ translation_confidence }}
+  Generate an executive audit summary and recommendation.
